@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Termo de Responsabilidade - Assinatura</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      padding: 0;
+      background: #f5f5f5;
+    }
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: #fff;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h2 { text-align: center; }
+    label {
+      font-weight: bold;
+      margin-top: 10px;
+      display: block;
+    }
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 8px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+      margin-top: 5px;
+    }
+    #signature-pad {
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      margin-top: 10px;
+      width: 100%;
+      height: 250px;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #0066ff;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      margin-top: 20px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover { background: #0053cc; }
+
+    #clear {
+      background: #e74c3c;
+    }
+    #clear:hover {
+      background: #c0392b;
+    }
+
+    #print {
+      background: #2ecc71;
+    }
+    #print:hover {
+      background: #27ae60;
+    }
+
+    .checkbox-area {
+      margin-top: 20px;
+    }
+    .checkbox-area label {
+      font-weight: normal;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <div style="background:#eef3ff; border-left:5px solid #3366ff; padding:15px; border-radius:8px; margin-bottom:20px; line-height:1.5;">
+      <p><strong>Pelo presente responsabilizo-me pela guarda e posse do chip e/ou aparelho relacionado abaixo, respondendo perante CAW em caso de furto, roubo, extravio ou semelhante, bem como pela má utilização ou qualquer dano causado ao bem, comprometendo-me a prestar os devidos esclarecimentos por escrito à TI na ocorrência de qualquer dos eventos acima.</strong></p>
+      <p><strong>Comprometo-me, ainda, a utilizá-lo de forma estritamente funcional, obrigando-me a devolvê-lo em perfeito estado de conservação em caso de exoneração do cargo ou quando solicitado pela unidade responsável pelo equipamento.</strong></p>
+      <p><strong>Após conferir e estar de acordo, declaro que recebi o chip e/ou aparelho relacionado e que ele está em perfeita condição de uso.</strong></p>
+    </div>
+
+    <h2>Termo de Responsabilidade</h2>
+    <p>Preencha os dados abaixo e assine ao final.</p>
+
+    <label>Modelo do Celular</label>
+    <input type="text" id="modelo" placeholder="Ex: Samsung A54" />
+
+    <label>Chip (Operadora ou Número)</label>
+    <input type="text" id="chip" placeholder="Ex: Claro / Vivo / TIM" />
+
+    <label>IMEI</label>
+    <input type="text" id="imei" placeholder="Ex: 352356789012345" />
+
+    <label>Nome do Responsável</label>
+    <input type="text" id="responsavel" placeholder="Digite o nome" />
+
+    <label>Data</label>
+    <input type="date" id="data" />
+
+    <label>Assinatura</label>
+    <canvas id="signature-pad"></canvas>
+    <button id="clear">Limpar Assinatura</button>
+
+    <div class="checkbox-area">
+      <label>
+        <input type="checkbox" id="concordo" />
+        <span>Declaro que li e concordo com o termo acima.</span>
+      </label>
+    </div>
+
+    <button id="submit">Enviar</button>
+    <button id="print">Imprimir PDF</button>
+
+  </div>
+
+<script>
+  const canvas = document.getElementById('signature-pad');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+    canvas.width = canvas.clientWidth * ratio;
+    canvas.height = 250 * ratio;
+    ctx.scale(ratio, ratio);
+  }
+  resizeCanvas();
+  window.addEventListener("resize", resizeCanvas);
+
+  let drawing = false;
+  let lastX = 0;
+  let lastY = 0;
+
+  function startDraw(x, y) {
+    drawing = true;
+    lastX = x;
+    lastY = y;
+  }
+
+  function drawLine(x, y) {
+    if (!drawing) return;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = '#000';
+
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+
+    lastX = x;
+    lastY = y;
+  }
+
+  function endDraw() { drawing = false; }
+
+  canvas.addEventListener('mousedown', e => startDraw(e.offsetX, e.offsetY));
+  canvas.addEventListener('mousemove', e => drawLine(e.offsetX, e.offsetY));
+  canvas.addEventListener('mouseup', endDraw);
+  canvas.addEventListener('mouseleave', endDraw);
+
+  canvas.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    startDraw(touch.clientX - rect.left, touch.clientY - rect.top);
+  });
+
+  canvas.addEventListener('touchmove', e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const touch = e.touches[0];
+    drawLine(touch.clientX - rect.left, touch.clientY - rect.top);
+  });
+
+  canvas.addEventListener('touchend', endDraw);
+
+  document.body.addEventListener('touchmove', function(e) {
+    if (e.target === canvas) e.preventDefault();
+  }, { passive: false });
+
+  document.getElementById('clear').onclick = () => {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  };
+
+  document.getElementById('submit').onclick = () => {
+    if (!document.getElementById('concordo').checked) {
+      alert("Você precisa concordar com o termo para continuar.");
+      return;
+    }
+
+    const dados = {
+      modelo: document.getElementById('modelo').value,
+      chip: document.getElementById('chip').value,
+      imei: document.getElementById('imei').value,
+      responsavel: document.getElementById('responsavel').value,
+      data: document.getElementById('data').value,
+      assinatura: canvas.toDataURL()
+    };
+
+    alert('Dados enviados! (Implementar backend)');
+    console.log(dados);
+  };
+
+  document.getElementById('print').onclick = () => {
+    if (!document.getElementById('concordo').checked) {
+      alert("Você precisa concordar com o termo antes de imprimir.");
+      return;
+    }
+
+    window.print();
+  };
+</script>
+
+</body>
+</html>
